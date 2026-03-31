@@ -1,0 +1,17 @@
+{
+  "name": "pm-doc-automation",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "docxtemplater": "^3.68.3",
+    "express": "^5.2.1",
+    "pizzip": "^3.2.0"
+  }
+}

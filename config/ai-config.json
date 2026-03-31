@@ -1,0 +1,6 @@
+{
+  "provider": "openai-compatible",
+  "baseUrl": "https://aihubmix.com/v1",
+  "apiKey": "sk-hUPvSsTlsi5I7sZs54C8E768F912448993273111Eb53739b",
+  "defaultModel": "gpt-4.1-mini-free"
+}

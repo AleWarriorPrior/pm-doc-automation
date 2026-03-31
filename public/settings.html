@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - PM Document Generator</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Settings</h1>
+      <a href="/" class="settings-link">← Back to Generator</a>
+    </header>
+
+    <section class="form-section">
+      <h2>AI Configuration</h2>
+      <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 1.5rem;">
+        Configure your AI provider for content generation assistance. Supports OpenAI-compatible APIs including AIHubMix.
+      </p>
+
+      <form id="settingsForm">
+        <div class="form-group">
+          <label for="baseUrl">API Base URL</label>
+          <input type="text" id="baseUrl" name="baseUrl" placeholder="https://aihubmix.com/v1">
+          <small style="color: #9ca3af; font-size: 0.75rem;">Default: https://aihubmix.com/v1</small>
+        </div>
+
+        <div class="form-group">
+          <label for="apiKey">API Key *</label>
+          <input type="password" id="apiKey" name="apiKey" required placeholder="sk-...">
+        </div>
+
+        <div class="form-group">
+          <label for="defaultModel">Default Model</label>
+          <select id="defaultModel" name="defaultModel">
+            <option value="gpt-4o">GPT-4o (Recommended)</option>
+            <option value="gpt-4-turbo">GPT-4 Turbo</option>
+            <option value="gpt-3.5-turbo">GPT-3.5 Turbo (Budget)</option>
+            <option value="custom">Custom Model</option>
+          </select>
+        </div>
+
+        <div id="customModelGroup" class="form-group" style="display: none;">
+          <label for="customModel">Custom Model ID</label>
+          <input type="text" id="customModel" name="customModel" placeholder="e.g., claude-3-opus">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="saveBtn">Save Settings</button>
+        </div>
+      </form>
+
+      <div id="result" class="result"></div>
+    </section>
+
+    <section class="form-section" style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e5e7eb;">
+      <h2>Connection Test</h2>
+      <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 1rem;">
+        Test your AI configuration by generating a sample project description.
+      </p>
+      <button type="button" id="testBtn" class="ai-btn" style="width: auto;">
+        <span class="ai-icon">⚡</span> Test Connection
+      </button>
+      <div id="testResult" class="result" style="margin-top: 1rem;"></div>
+    </section>
+
+    <section class="form-section" style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e5e7eb;">
+      <h2>Template Placeholders</h2>
+      <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 1rem;">
+        Placeholders detected in available templates. Green = mapped to form, Yellow = unmapped.
+      </p>
+      <div id="placeholderInfo" style="font-size: 0.875rem;">
+        Loading...
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const form = document.getElementById('settingsForm');
+    const resultDiv = document.getElementById('result');
+    const testBtn = document.getElementById('testBtn');
+    const testResultDiv = document.getElementById('testResult');
+    const modelSelect = document.getElementById('defaultModel');
+    const customModelGroup = document.getElementById('customModelGroup');
+
+    async function loadConfig() {
+      try {
+        const res = await fetch('/api/config/ai');
+        const json = await res.json();
+        if (json.success && json.config) {
+          document.getElementById('baseUrl').value = json.config.baseUrl || '';
+          document.getElementById('apiKey').value = json.config.apiKey ? '***' + 'x'.repeat(10) : '';
+          if (json.config.defaultModel) {
+            const exists = ['gpt-4o', 'gpt-4-turbo', 'gpt-3.5-turbo'].includes(json.config.defaultModel);
+            modelSelect.value = exists ? json.config.defaultModel : 'custom';
+            if (!exists) {
+              customModelGroup.style.display = 'block';
+              document.getElementById('customModel').value = json.config.defaultModel;
+            }
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load config:', err);
+      }
+    }
+
+    async function loadTemplates() {
+      try {
+        const res = await fetch('/api/templates');
+        const json = await res.json();
+        if (json.success) {
+          const container = document.getElementById('placeholderInfo');
+          container.innerHTML = '';
+          for (const template of json.templates) {
+            const placeholdersRes = await fetch(`/api/templates/${template.type}/placeholders`);
+            const placeholdersJson = await placeholdersRes.json();
+
+            const div = document.createElement('div');
+            div.style.marginBottom = '1rem';
+
+            const title = document.createElement('strong');
+            title.textContent = template.type.toUpperCase() + ':';
+            div.appendChild(title);
+
+            const list = document.createElement('ul');
+            list.style.marginTop = '0.25rem';
+            list.style.paddingLeft = '1.25rem';
+
+            if (placeholdersJson.placeholders && placeholdersJson.placeholders.length > 0) {
+              placeholdersJson.placeholders.forEach(p => {
+                const li = document.createElement('li');
+                li.style.color = p.status === 'mapped' ? '#059669' : '#d97706';
+                li.textContent = `<<${p.name}>>`;
+                list.appendChild(li);
+              });
+            } else {
+              const li = document.createElement('li');
+              li.style.color = '#9ca3af';
+              li.textContent = placeholdersJson.error || 'No placeholders detected';
+              list.appendChild(li);
+            }
+
+            div.appendChild(list);
+            container.appendChild(div);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load templates:', err);
+        document.getElementById('placeholderInfo').textContent = 'Failed to load template information.';
+      }
+    }
+
+    modelSelect.addEventListener('change', () => {
+      customModelGroup.style.display = modelSelect.value === 'custom' ? 'block' : 'none';
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveBtn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+      resultDiv.className = 'result';
+      resultDiv.style.display = 'none';
+
+      const apiKeyInput = document.getElementById('apiKey').value;
+      const apiKey = apiKeyInput.startsWith('***') ? null : apiKeyInput;
+
+      if (!apiKey) {
+        resultDiv.className = 'result error show';
+        resultDiv.textContent = 'Please enter your API key';
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Settings';
+        return;
+      }
+
+      const data = {
+        baseUrl: document.getElementById('baseUrl').value || 'https://aihubmix.com/v1',
+        apiKey: apiKey,
+        defaultModel: modelSelect.value === 'custom'
+          ? document.getElementById('customModel').value
+          : modelSelect.value
+      };
+
+      try {
+        const res = await fetch('/api/config/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const json = await res.json();
+
+        if (json.success) {
+          resultDiv.className = 'result success show';
+          resultDiv.textContent = 'Settings saved successfully!';
+        } else {
+          resultDiv.className = 'result error show';
+          resultDiv.textContent = 'Error: ' + json.error;
+        }
+      } catch (err) {
+        resultDiv.className = 'result error show';
+        resultDiv.textContent = 'Network error: ' + err.message;
+      }
+
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save Settings';
+    });
+
+    testBtn.addEventListener('click', async () => {
+      testBtn.disabled = true;
+      testBtn.innerHTML = '<span class="ai-icon">⏳</span> Testing...';
+      testResultDiv.className = 'result';
+      testResultDiv.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/ai/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            field: 'ProjectDescription',
+            context: { company: 'Test Corp', projectTitle: 'Test Project', documentType: 'sow' }
+          })
+        });
+        const json = await res.json();
+
+        if (json.success) {
+          testResultDiv.className = 'result success show';
+          testResultDiv.innerHTML = '<strong>Connection successful!</strong><br><br>' +
+            json.content.substring(0, 300) + (json.content.length > 300 ? '...' : '');
+        } else {
+          testResultDiv.className = 'result error show';
+          testResultDiv.textContent = 'Error: ' + json.error;
+        }
+      } catch (err) {
+        testResultDiv.className = 'result error show';
+        testResultDiv.textContent = 'Network error: ' + err.message;
+      }
+
+      testBtn.disabled = false;
+      testBtn.innerHTML = '<span class="ai-icon">⚡</span> Test Connection';
+    });
+
+    loadConfig();
+    loadTemplates();
+  </script>
+</body>
+</html>

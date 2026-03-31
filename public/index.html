@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Insight PM Document Generator</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Insight PM Document Generator</h1>
+      <a href="/settings" class="settings-link">Settings</a>
+    </header>
+
+    <form id="projectForm">
+      <section class="form-section">
+        <h2>Document Type</h2>
+        <div class="form-group">
+          <label for="documentType">Select Document Type</label>
+          <select id="documentType" name="documentType" required>
+            <option value="sow">Statement of Work (SOW)</option>
+            <option value="proposal">Proposal</option>
+            <option value="proposal-zh">Proposal (Chinese)</option>
+            <option value="closure">Project Closure</option>
+            <option value="status">Status Report</option>
+            <option value="quality">Quality Management Plan</option>
+            <option value="risk">Risk Management Plan</option>
+            <option value="rapid">RAPID Initiation Document</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h2>Client Information</h2>
+        <div class="form-group">
+          <label for="Company">Client / Company Name *</label>
+          <input type="text" id="Company" name="Company" required placeholder="Acme Corporation">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="clientContact">Client Contact Name</label>
+            <input type="text" id="clientContact" name="clientContact" placeholder="Jane Smith">
+          </div>
+          <div class="form-group">
+            <label for="clientEmail">Client Email</label>
+            <input type="email" id="clientEmail" name="clientEmail" placeholder="jane@acme.com">
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h2>Project Details</h2>
+        <div class="form-group">
+          <label for="projectTitle">Project Title *</label>
+          <input type="text" id="projectTitle" name="projectTitle" required placeholder="Cloud Infrastructure Migration">
+        </div>
+        <div class="form-group">
+          <label for="projectDescription">Project Description</label>
+          <textarea id="projectDescription" name="projectDescription" rows="4" placeholder="Describe the project scope, objectives, and key deliverables..."></textarea>
+          <div class="ai-actions">
+            <button type="button" class="ai-btn" data-field="projectDescription" data-action="generate">
+              <span class="ai-icon">✨</span> Generate
+            </button>
+            <button type="button" class="ai-btn refine-btn" data-field="projectDescription" data-action="refine" disabled>
+              <span class="ai-icon">🔄</span> Refine
+            </button>
+          </div>
+          <div class="ai-suggestion" id="suggestion-projectDescription"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="startDate">Start Date</label>
+            <input type="date" id="startDate" name="startDate">
+          </div>
+          <div class="form-group">
+            <label for="endDate">End Date</label>
+            <input type="date" id="endDate" name="endDate">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="budget">Budget</label>
+            <input type="number" id="budget" name="budget" placeholder="50000">
+          </div>
+          <div class="form-group">
+            <label for="currency">Currency</label>
+            <select id="currency" name="currency">
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+              <option value="AUD">AUD</option>
+              <option value="CNY">CNY</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="projectManager">Project Manager</label>
+          <input type="text" id="projectManager" name="projectManager" placeholder="John Doe">
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h2>Scope & Planning</h2>
+        <div class="form-group">
+          <label for="deliverables">Deliverables</label>
+          <textarea id="deliverables" name="deliverables" rows="4" placeholder="List key project deliverables..."></textarea>
+          <div class="ai-actions">
+            <button type="button" class="ai-btn" data-field="deliverables" data-action="generate">
+              <span class="ai-icon">✨</span> Generate
+            </button>
+            <button type="button" class="ai-btn refine-btn" data-field="deliverables" data-action="refine" disabled>
+              <span class="ai-icon">🔄</span> Refine
+            </button>
+          </div>
+          <div class="ai-suggestion" id="suggestion-deliverables"></div>
+        </div>
+        <div class="form-group">
+          <label for="assumptions">Assumptions</label>
+          <textarea id="assumptions" name="assumptions" rows="4" placeholder="List project assumptions..."></textarea>
+          <div class="ai-actions">
+            <button type="button" class="ai-btn" data-field="assumptions" data-action="generate">
+              <span class="ai-icon">✨</span> Generate
+            </button>
+            <button type="button" class="ai-btn refine-btn" data-field="assumptions" data-action="refine" disabled>
+              <span class="ai-icon">🔄</span> Refine
+            </button>
+          </div>
+          <div class="ai-suggestion" id="suggestion-assumptions"></div>
+        </div>
+        <div class="form-group">
+          <label for="risks">Risks</label>
+          <textarea id="risks" name="risks" rows="4" placeholder="Identify key project risks..."></textarea>
+          <div class="ai-actions">
+            <button type="button" class="ai-btn" data-field="risks" data-action="generate">
+              <span class="ai-icon">✨</span> Generate
+            </button>
+            <button type="button" class="ai-btn refine-btn" data-field="risks" data-action="refine" disabled>
+              <span class="ai-icon">🔄</span> Refine
+            </button>
+          </div>
+          <div class="ai-suggestion" id="suggestion-risks"></div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h2>Timeline</h2>
+        <div class="form-group">
+          <label for="dueDate">Document Due Date *</label>
+          <input type="date" id="dueDate" name="dueDate" required>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <button type="submit" id="generateBtn">Generate Document</button>
+      </div>
+    </form>
+
+    <div id="result" class="result"></div>
+
+    <div id="refineModal" class="modal">
+      <div class="modal-content">
+        <h3>Refine Content</h3>
+        <p>How should I refine this content?</p>
+        <div class="refine-options">
+          <button class="refine-option" data-type="more_formal">More Formal</button>
+          <button class="refine-option" data-type="shorter">Shorter</button>
+          <button class="refine-option" data-type="more_detailed">More Detailed</button>
+          <button class="refine-option" data-type="fix_grammar">Fix Grammar</button>
+        </div>
+        <button class="modal-cancel" id="cancelRefine">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'pm-doc-form-data';
+    const form = document.getElementById('projectForm');
+    const resultDiv = document.getElementById('result');
+    const generateBtn = document.getElementById('generateBtn');
+    const refineModal = document.getElementById('refineModal');
+    let currentRefineField = null;
+    let currentRefineType = 'more_formal';
+
+    function saveFormData() {
+      const data = {};
+      form.querySelectorAll('input, select, textarea').forEach(el => {
+        if (el.name) {
+          data[el.name] = el.value;
+        }
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadFormData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const data = JSON.parse(saved);
+          Object.keys(data).forEach(key => {
+            const el = form.elements[key];
+            if (el) el.value = data[key];
+          });
+        }
+      } catch (e) {
+        console.error('Failed to load form data:', e);
+      }
+    }
+
+    function clearFormData() {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+
+    form.addEventListener('input', saveFormData);
+    form.addEventListener('change', saveFormData);
+    loadFormData();
+
+    function getContext() {
+      return {
+        company: document.getElementById('Company').value,
+        projectTitle: document.getElementById('projectTitle').value,
+        documentType: document.getElementById('documentType').value
+      };
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr);
+      const months = ['January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'];
+      return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    function showSuggestion(field, content) {
+      const suggestionDiv = document.getElementById(`suggestion-${field}`);
+      suggestionDiv.innerHTML = `
+        <div class="suggestion-content">${content.replace(/\n/g, '<br>')}</div>
+        <div class="suggestion-actions">
+          <button class="use-btn" data-field="${field}">Use Suggestion</button>
+          <button class="cancel-btn" data-field="${field}">Cancel</button>
+        </div>
+      `;
+      suggestionDiv.classList.add('show');
+    }
+
+    function hideSuggestion(field) {
+      const suggestionDiv = document.getElementById(`suggestion-${field}`);
+      suggestionDiv.innerHTML = '';
+      suggestionDiv.classList.remove('show');
+    }
+
+    async function callAI(field, action) {
+      const fieldInput = document.getElementById(field);
+      const suggestionDiv = document.getElementById(`suggestion-${field}`);
+      const btn = document.querySelector(`[data-field="${field}"][data-action="${action}"]`);
+
+      if (action === 'refine' && !fieldInput.value.trim()) {
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Loading...';
+
+      try {
+        let endpoint = '/api/ai/generate';
+        let body = { field, context: getContext() };
+
+        if (action === 'refine') {
+          endpoint = '/api/ai/refine';
+          body.currentContent = fieldInput.value;
+          body.refinementType = currentRefineType;
+        }
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
+        const json = await res.json();
+
+        if (json.success) {
+          showSuggestion(field, json.content);
+        } else {
+          suggestionDiv.innerHTML = `<div class="error">${json.error}</div>`;
+          suggestionDiv.classList.add('show');
+        }
+      } catch (err) {
+        suggestionDiv.innerHTML = `<div class="error">Network error: ${err.message}</div>`;
+        suggestionDiv.classList.add('show');
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = `<span class="ai-icon">${action === 'generate' ? '✨' : '🔄'}</span> ${action === 'generate' ? 'Generate' : 'Refine'}`;
+    }
+
+    document.querySelectorAll('.ai-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const field = btn.dataset.field;
+        const action = btn.dataset.action;
+
+        if (action === 'refine') {
+          currentRefineField = field;
+          currentRefineType = 'more_formal';
+          refineModal.classList.add('show');
+        } else {
+          callAI(field, action);
+        }
+      });
+    });
+
+    document.querySelectorAll('.refine-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentRefineType = btn.dataset.type;
+        refineModal.classList.remove('show');
+        callAI(currentRefineField, 'refine');
+      });
+    });
+
+    document.getElementById('cancelRefine').addEventListener('click', () => {
+      refineModal.classList.remove('show');
+      currentRefineField = null;
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target.classList.contains('use-btn')) {
+        const field = e.target.dataset.field;
+        const suggestionDiv = document.getElementById(`suggestion-${field}`);
+        const content = suggestionDiv.querySelector('.suggestion-content').innerHTML
+          .replace(/<br>/g, '\n')
+          .replace(/&lt;/g, '<')
+          .replace(/&gt;/g, '>')
+          .replace(/&amp;/g, '&');
+        document.getElementById(field).value = content;
+        hideSuggestion(field);
+        enableRefine(field);
+      }
+      if (e.target.classList.contains('cancel-btn')) {
+        const field = e.target.dataset.field;
+        hideSuggestion(field);
+      }
+    });
+
+    function enableRefine(field) {
+      const refineBtn = document.querySelector(`.refine-btn[data-field="${field}"]`);
+      if (refineBtn) refineBtn.disabled = false;
+    }
+
+    document.querySelectorAll('textarea').forEach(textarea => {
+      textarea.addEventListener('input', () => {
+        const field = textarea.id;
+        const refineBtn = document.querySelector(`.refine-btn[data-field="${field}"]`);
+        if (refineBtn) {
+          refineBtn.disabled = !textarea.value.trim();
+        }
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      generateBtn.disabled = true;
+      generateBtn.textContent = 'Generating...';
+      resultDiv.className = 'result';
+      resultDiv.style.display = 'none';
+
+      const data = {
+        documentType: document.getElementById('documentType').value,
+        Company: document.getElementById('Company').value,
+        clientContact: document.getElementById('clientContact').value,
+        clientEmail: document.getElementById('clientEmail').value,
+        projectTitle: document.getElementById('projectTitle').value,
+        projectDescription: document.getElementById('projectDescription').value,
+        startDate: document.getElementById('startDate').value,
+        endDate: document.getElementById('endDate').value,
+        budget: document.getElementById('budget').value,
+        currency: document.getElementById('currency').value,
+        projectManager: document.getElementById('projectManager').value,
+        deliverables: document.getElementById('deliverables').value,
+        assumptions: document.getElementById('assumptions').value,
+        risks: document.getElementById('risks').value,
+        dueDate: document.getElementById('dueDate').value
+      };
+
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const json = await res.json();
+
+        if (json.success) {
+          resultDiv.className = 'result success show';
+          resultDiv.innerHTML = `Document generated! <a href="${json.downloadUrl}" id="downloadLink">Download</a>`;
+          clearFormData();
+          window.location.href = json.downloadUrl;
+        } else {
+          resultDiv.className = 'result error show';
+          resultDiv.textContent = 'Error: ' + json.error;
+        }
+      } catch (err) {
+        resultDiv.className = 'result error show';
+        resultDiv.textContent = 'Network error: ' + err.message;
+      }
+
+      generateBtn.disabled = false;
+      generateBtn.textContent = 'Generate Document';
+    });
+  </script>
+</body>
+</html>
